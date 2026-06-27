@@ -1,0 +1,106 @@
+# BPA Ontology (Blockchain Public Accounting) MVP Schema
+
+dataclass: BPA_Ontology
+prefixes:
+  bpa: http://bpa.example.org/
+  xsd: http://www.w3.org/2001/XMLSchema#
+
+classes:
+  Actor:
+    description: An entity capable of performing actions or holding identities.
+    is_a: core:Entity
+    attributes:
+      identifier:
+        datatype: xsd:string
+        description: The unique identifier (e.g., DID or Reticulum NodeID) for the actor.
+      name:
+        datatype: xsd:string
+      actor_type:
+        datatype: bpa:ActorType
+      signature_key:
+        datatype: xsd:string
+        description: Public key used for verifying the actor's signatures.
+
+  Agent:
+    description: A synthetic actor (AI) with a verifiable identity and model lineage.
+    is_a: bpa:Actor
+    attributes:
+      model_id:
+        datatype: xsd:string
+        description: Identifier for the specific model version (e.g., gemma-4-26b-a4b).
+      prompt_hash:
+        datatype: xsd:string
+        description: SHA-256 hash of the prompt used for the last significant action.
+      provenance_metadata:
+        is_a: bpa:ProvenanceManifest
+
+  ProvenanceManifest:
+    description: The cryptographic proof of an agent's work.
+    is_a: core:Entity
+    attributes:
+      parent_hash:
+        datatype: xsd:string
+        description: Hash of the previous state/content.
+      model_fingerprint:
+        datatype: xsd:string
+      context_hash:
+        datatype: xsd:string
+      timestamp:
+        datatype: xsd:dateTime
+
+  Bill:
+    description: A legislative or policy document represented as a versioned DAG.
+    is_a: core:Entity
+    attributes:
+      title:
+        datatype: xsd:string
+      version_hash:
+        datatype: xsd:string
+        description: The Merkle Root of the current bill state.
+      status:
+        datatype: bpa:BillStatus
+      clauses:
+        is_a: bpa:Clause[]
+
+  Clause:
+    description: An atomic, versioned unit of a Bill.
+    is_a: core:Entity
+    attributes:
+      text:
+        datatype: xsd:string
+      order_index:
+        datatype: xsd:integer
+      author_actor:
+        is_a: bpa:Actor
+
+  Vote:
+    description: A state transition event recording a vote on a specific version of a Bill.
+    is_a: core:Entity
+    attributes:
+      voter:
+        is_a: bpa:Actor
+      bill_version_hash:
+        datatype: xsd:string
+      decision:
+        datatype: bpa:VoteDecision
+      timestamp:
+        datatype: xsd:dateTime
+
+  SignatureEvent:
+    description: A cryptographic attestation linking an Actor to a piece of content.
+    is_a: core:Entity
+    attributes:
+      actor:
+        is_a: bpa:Actor
+      target_hash:
+        datatype: xsd:string
+      signature:
+        datatype: xsd:string
+
+enums:
+  ActorType:
+    values: [Human, Agent, Organization, Nexus]
+  BillStatus:
+    values: [Draft, Proposed, Debating, Passed, Vetoed, Enacted]
+  VoteDecision:
+    values: [Aye, Nay, Abstain]
