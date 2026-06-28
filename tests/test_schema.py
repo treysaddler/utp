@@ -35,6 +35,31 @@ def test_core_schema_loads():
     sv = SchemaView(CORE)
     assert "UTP_Envelope" in sv.all_classes()
     assert "UTP_PayloadType" in sv.all_enums()
+    assert "UTP_LifecycleStage" in sv.all_enums()
+
+
+def test_lifecycle_stage_enum_values():
+    sv = SchemaView(CORE)
+    stages = set(sv.get_enum("UTP_LifecycleStage").permissible_values.keys())
+    assert stages == {"Intent", "Authorized", "Settled", "Expired", "Rejected"}
+
+
+def test_lifecycle_stage_optional():
+    """lifecycle_stage is additive — envelope without it must still validate."""
+    report = validate(_valid_envelope(), CORE, "UTP_Envelope")
+    assert list(report.results) == []
+
+
+def test_lifecycle_stage_valid_value_passes():
+    env = {**_valid_envelope(), "lifecycle_stage": "Settled"}
+    report = validate(env, CORE, "UTP_Envelope")
+    assert list(report.results) == []
+
+
+def test_lifecycle_stage_bad_value_fails():
+    env = {**_valid_envelope(), "lifecycle_stage": "PENDING"}
+    report = validate(env, CORE, "UTP_Envelope")
+    assert any("PENDING" in r.message for r in report.results)
 
 
 def test_governance_imports_core():

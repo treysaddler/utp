@@ -50,6 +50,23 @@ gates the release, not by hope (ADR-0001, ADR-0004).
 _Nothing yet. Add entries here as you change the schema; they graduate into a
 versioned section when a `vX.Y.Z` tag is cut._
 
+## [0.2.0] - 2026-06-28
+
+New optional `lifecycle_stage` slot on `UTP_Envelope` makes the protocol's
+core concept machine-readable for the first time. Additive change — all
+existing envelopes remain valid (parsers must ignore unknown fields, ADR-0006).
+
+### Added
+
+- **core:** `UTP_LifecycleStage` enum — five values (`Intent`, `Authorized`,
+  `Settled`, `Expired`, `Rejected`) mapping to the three-act lifecycle
+  described in the docs. Each value carries a normative description.
+- **core:** `lifecycle_stage` slot on `UTP_Envelope` (optional, range
+  `UTP_LifecycleStage`). Lets any node determine how far a transaction has
+  progressed without re-evaluating signatures and conditions.
+- **tests:** 4 new tests locking in enum membership, optionality, valid-value
+  acceptance, and bad-value rejection for `lifecycle_stage`.
+
 ## [0.1.0] - 2026-06-28
 
 Initial pre-1.0 release: the core envelope, the first domain module, and the
@@ -77,5 +94,6 @@ verification tooling that makes the project's claims checkable.
   and one condition is **662 bytes** of CBOR
   ([ADR-0002](docs/adr/0002-reticulum-packet-budget.md)).
 
-[Unreleased]: https://github.com/treysaddler/utp/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/treysaddler/utp/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/treysaddler/utp/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/treysaddler/utp/releases/tag/v0.1.0

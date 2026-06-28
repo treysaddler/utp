@@ -36,6 +36,7 @@ The universal, immutable wrapper for any verifiable intent or action. The envelo
 | `valid_until` | `datetime` | single | — | Optional expiration time. If absent, the intent is permanent or indefinite. |
 | `conditions` | `UTP_Condition` | multi | — | Logical requirements that must all be met for this transaction to be considered "Settled". |
 | `signatures` | `UTP_Signature` | multi | — | Cryptographic attestations (Human or Agent) verifying the envelope. |
+| `lifecycle_stage` | `UTP_LifecycleStage` | single | — | The current stage of the transaction in the Intent -> Authorization -> Settlement lifecycle. Optional on creation (defaults to Intent); updated as the envelope progresses through authorization and settlement. |
 | `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
 
 ### UTP_Actor
@@ -77,6 +78,12 @@ A cryptographic attestation of the envelope's contents.
 | `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
 
 #### Enumerations
+
+### UTP_LifecycleStage
+
+The stage of a transaction in the Intent -> Authorization -> Settlement lifecycle. Carried in UTP_Envelope.lifecycle_stage so any node can determine how far a transaction has progressed without re-evaluating signatures and conditions.
+
+**Values:** `Intent`, `Authorized`, `Settled`, `Expired`, `Rejected`
 
 ### UTP_PayloadType
 

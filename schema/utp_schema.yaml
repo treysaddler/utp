@@ -8,7 +8,7 @@ description: >-
   Settlement lifecycle. Domain-specific payloads (FINANCE, GOVERNANCE, ...)
   are defined in separate modules that import this schema.
 license: https://www.apache.org/licenses/LICENSE-2.0
-version: 0.1.0
+version: 0.2.0
 
 prefixes:
   utp: https://w3id.org/bpa/utp/
@@ -51,6 +51,7 @@ classes:
       - valid_until
       - conditions
       - signatures
+      - lifecycle_stage
     slot_usage:
       tx_id:
         required: true
@@ -203,10 +204,46 @@ slots:
     description: The signature scheme used (e.g. "ed25519", "secp256k1").
     range: string
 
+  lifecycle_stage:
+    description: >-
+      The current stage of the transaction in the Intent -> Authorization ->
+      Settlement lifecycle. Optional on creation (defaults to Intent); updated
+      as the envelope progresses through authorization and settlement.
+    range: UTP_LifecycleStage
+    required: false
+
 # -----------------------------------------------------------------------------
 # Enums
 # -----------------------------------------------------------------------------
 enums:
+
+  UTP_LifecycleStage:
+    description: >-
+      The stage of a transaction in the Intent -> Authorization -> Settlement
+      lifecycle. Carried in UTP_Envelope.lifecycle_stage so any node can
+      determine how far a transaction has progressed without re-evaluating
+      signatures and conditions.
+    permissible_values:
+      Intent:
+        description: >-
+          The envelope has been created and signed by the proposing agent.
+          No human authorization has been collected yet.
+      Authorized:
+        description: >-
+          Sufficient human (or quorum) authorization signatures are present.
+          All UTP_Conditions have not yet been evaluated or are pending.
+      Settled:
+        description: >-
+          All required signatures are present and all UTP_Conditions evaluate
+          true. The envelope has been appended to the domain DAG.
+      Expired:
+        description: >-
+          The valid_until deadline passed before the envelope reached Settled.
+          The transaction cannot be settled and is now inert.
+      Rejected:
+        description: >-
+          A human reviewer explicitly refused to authorize the transaction, or
+          a mandatory condition evaluated false in a way that cannot be retried.
 
   UTP_PayloadType:
     description: The domain module required to interpret an envelope's payload.
