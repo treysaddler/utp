@@ -18,7 +18,7 @@ website:
         file: adr/index.md
     right:
       - icon: github
-        href: https://github.com/treyosaddler/bpa-ontology
+        href: https://github.com/treysaddler/utp
   sidebar:
     style: docked
     contents:
