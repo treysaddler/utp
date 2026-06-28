@@ -1,0 +1,25 @@
+[project]
+name = "bpa-utp"
+version = "0.1.0"
+description = "Universal Transaction Protocol (UTP) — LinkML ontology and serialization tooling for verifiable, human-authorized agent transactions over low-bandwidth mesh networks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Trey Onawa Saddler" }]
+dependencies = [
+    "linkml>=1.11",
+    "linkml-runtime>=1.11",
+    "cbor2>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools]
+packages = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

@@ -1,0 +1,121 @@
+id: https://w3id.org/bpa/utp/governance
+name: utp_governance
+title: UTP Governance Domain Module
+description: >-
+  The GOVERNANCE / LEGISLATION payload module for the Universal Transaction
+  Protocol. Defines the domain-specific payloads (bills, clauses, votes) that
+  a UTP_Envelope references by payload_hash when payload_type is GOVERNANCE or
+  LEGISLATION. This module imports the UTP core and reuses its actor model.
+license: https://www.apache.org/licenses/LICENSE-2.0
+version: 0.1.0
+
+prefixes:
+  utp: https://w3id.org/bpa/utp/
+  gov: https://w3id.org/bpa/utp/governance/
+  linkml: https://w3id.org/linkml/
+  xsd: http://www.w3.org/2001/XMLSchema#
+default_prefix: gov
+default_range: string
+
+imports:
+  - linkml:types
+  - utp_schema
+
+classes:
+
+  Bill:
+    description: A legislative or policy document represented as a versioned DAG.
+    is_a: Entity
+    slots:
+      - title
+      - version_hash
+      - status
+      - clauses
+    slot_usage:
+      title:
+        required: true
+      version_hash:
+        required: true
+        description: The Merkle root of the current bill state.
+
+  Clause:
+    description: An atomic, versioned unit of a Bill.
+    is_a: Entity
+    slots:
+      - text
+      - order_index
+      - author
+    slot_usage:
+      text:
+        required: true
+      order_index:
+        required: true
+
+  Vote:
+    description: >-
+      A state-transition event recording a vote on a specific version of a Bill.
+      A Vote is the domain payload of a GOVERNANCE UTP_Envelope.
+    is_a: Entity
+    slots:
+      - voter
+      - bill_version_hash
+      - decision
+      - timestamp
+    slot_usage:
+      voter:
+        required: true
+      bill_version_hash:
+        required: true
+      decision:
+        required: true
+
+slots:
+
+  title:
+    range: string
+  version_hash:
+    description: Content-addressable hash (Merkle root) of a versioned object.
+    range: string
+  status:
+    range: BillStatus
+  clauses:
+    range: Clause
+    multivalued: true
+    inlined_as_list: true
+  text:
+    range: string
+  order_index:
+    description: Position of the clause within its parent Bill.
+    range: integer
+  author:
+    description: The actor who authored this clause.
+    range: UTP_Actor
+    inlined: true
+  voter:
+    description: The actor casting the vote.
+    range: UTP_Actor
+    inlined: true
+  bill_version_hash:
+    description: The exact bill version_hash this vote was cast against.
+    range: string
+  decision:
+    range: VoteDecision
+
+enums:
+
+  BillStatus:
+    description: Lifecycle states of a legislative bill.
+    permissible_values:
+      Draft:
+      Proposed:
+      Debating:
+      Passed:
+      Vetoed:
+      Enacted:
+
+  VoteDecision:
+    description: The choice recorded by a vote.
+    permissible_values:
+      Aye:
+      Nay:
+      Abstain:

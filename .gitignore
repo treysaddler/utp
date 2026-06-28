@@ -1,0 +1,40 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# LinkML / build artifacts (generated from schema/ — regenerated, not source)
+build/
+*.gen.py
+
+# Quarto
+docs/quarto/_site/
+docs/quarto/.quarto/
+*.quarto_ipynb
+
+# Docusaurus
+docs/web/node_modules/
+docs/web/build/
+docs/web/.docusaurus/
+docs/web/.cache-loader/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Secrets — never commit
+.env
+*.pem
+*.key

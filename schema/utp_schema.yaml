@@ -1,0 +1,230 @@
+id: https://w3id.org/bpa/utp
+name: utp_schema
+title: Universal Transaction Protocol (UTP) Core Schema
+description: >-
+  The UTP core ontology. Defines the universal, domain-agnostic transaction
+  envelope that wraps any verifiable intent or action, plus the actors,
+  conditions, and signatures required to drive the Intent -> Authorization ->
+  Settlement lifecycle. Domain-specific payloads (FINANCE, GOVERNANCE, ...)
+  are defined in separate modules that import this schema.
+license: https://www.apache.org/licenses/LICENSE-2.0
+version: 0.1.0
+
+prefixes:
+  utp: https://w3id.org/bpa/utp/
+  linkml: https://w3id.org/linkml/
+  xsd: http://www.w3.org/2001/XMLSchema#
+  schema: http://schema.org/
+default_prefix: utp
+default_range: string
+
+imports:
+  - linkml:types
+
+# -----------------------------------------------------------------------------
+# Classes
+# -----------------------------------------------------------------------------
+classes:
+
+  Entity:
+    abstract: true
+    description: >-
+      Abstract base for every first-class UTP object. Provides a stable,
+      content-addressable identifier so any entity can be referenced by hash.
+    slots:
+      - id
+
+  UTP_Envelope:
+    description: >-
+      The universal, immutable wrapper for any verifiable intent or action.
+      The envelope carries authorization and settlement metadata; the actual
+      domain semantics live in a separate payload referenced by payload_hash.
+    is_a: Entity
+    slots:
+      - tx_id
+      - protocol_version
+      - timestamp
+      - proposer
+      - target
+      - payload_type
+      - payload_hash
+      - valid_until
+      - conditions
+      - signatures
+    slot_usage:
+      tx_id:
+        required: true
+        identifier: true
+      protocol_version:
+        required: true
+      timestamp:
+        required: true
+      proposer:
+        required: true
+      payload_type:
+        required: true
+      payload_hash:
+        required: true
+
+  UTP_Actor:
+    description: An entity capable of initiating, authorizing, or receiving transactions.
+    is_a: Entity
+    slots:
+      - actor_id
+      - name
+      - actor_type
+    slot_usage:
+      actor_id:
+        required: true
+      actor_type:
+        required: true
+
+  UTP_Condition:
+    description: >-
+      A requirement that must be satisfied for the transaction to reach
+      "Settled" status (e.g. a timer, a geofence, a payment confirmation).
+    is_a: Entity
+    slots:
+      - condition_type
+      - parameters
+    slot_usage:
+      condition_type:
+        required: true
+
+  UTP_Signature:
+    description: A cryptographic attestation of the envelope's contents.
+    is_a: Entity
+    slots:
+      - signer_id
+      - signature_value
+      - signature_algorithm
+    slot_usage:
+      signer_id:
+        required: true
+      signature_value:
+        required: true
+
+# -----------------------------------------------------------------------------
+# Slots
+# -----------------------------------------------------------------------------
+slots:
+
+  id:
+    description: A stable, content-addressable identifier (hash or URI) for the entity.
+    identifier: false
+    range: string
+
+  tx_id:
+    description: Unique identifier for this transaction (UUID or content-addressable hash).
+    range: string
+
+  protocol_version:
+    description: The version of the UTP protocol in use (semantic version, e.g. "0.1.0").
+    range: string
+
+  timestamp:
+    description: The exact time the envelope was created (UTC).
+    range: datetime
+
+  proposer:
+    description: The actor (Human or Agent) initiating the transaction.
+    range: UTP_Actor
+    inlined: true
+
+  target:
+    description: >-
+      Identifier of the entity or resource being acted upon (an Actor ID,
+      a Device ID, or a Resource URI).
+    range: string
+
+  payload_type:
+    description: >-
+      Tells the verifier which domain module is required to interpret the
+      payload referenced by payload_hash.
+    range: UTP_PayloadType
+
+  payload_hash:
+    description: The SHA-256 hash of the specialized domain payload (the "Letter").
+    range: string
+
+  valid_until:
+    description: >-
+      Optional expiration time. If absent, the intent is permanent or
+      indefinite.
+    range: datetime
+    required: false
+
+  conditions:
+    description: >-
+      Logical requirements that must all be met for this transaction to be
+      considered "Settled".
+    range: UTP_Condition
+    multivalued: true
+    inlined_as_list: true
+
+  signatures:
+    description: Cryptographic attestations (Human or Agent) verifying the envelope.
+    range: UTP_Signature
+    multivalued: true
+    inlined_as_list: true
+
+  actor_id:
+    description: The unique, persistent identifier (a DID or Reticulum NodeID).
+    range: string
+
+  name:
+    description: Human-readable display name.
+    range: string
+
+  actor_type:
+    range: UTP_ActorType
+
+  condition_type:
+    description: >-
+      The logic type, e.g. "timer", "geofence", "payment_confirmed",
+      "multi_sig_threshold", "sensor_threshold".
+    range: string
+
+  parameters:
+    description: >-
+      A serialized JSON/CBOR map of parameters for the condition, e.g.
+      {"lat": 45.5, "long": -73.5, "radius": 100}.
+    range: string
+
+  signer_id:
+    description: The ID of the actor who produced the signature.
+    range: string
+
+  signature_value:
+    description: The raw cryptographic signature value (base64 or hex).
+    range: string
+
+  signature_algorithm:
+    description: The signature scheme used (e.g. "ed25519", "secp256k1").
+    range: string
+
+# -----------------------------------------------------------------------------
+# Enums
+# -----------------------------------------------------------------------------
+enums:
+
+  UTP_PayloadType:
+    description: The domain module required to interpret an envelope's payload.
+    permissible_values:
+      FINANCE:
+      GOVERNANCE:
+      DATA_TRADE:
+      LEGISLATION:
+      IDENTITY:
+      IOT_COMMAND:
+      REPUTATION:
+      COMPUTE:
+      OTHER:
+
+  UTP_ActorType:
+    description: The category of an actor participating in a transaction.
+    permissible_values:
+      Human:
+      Agent:
+      Organization:
+      Nexus:
