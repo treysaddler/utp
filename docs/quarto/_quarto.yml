@@ -18,6 +18,7 @@ project:
     - adr/0004-linkml-source-of-truth.md
     - adr/0005-cbor-wire-format.md
     - adr/0006-versioning-strategy.md
+    - adr/0007-dag-ledger-design.md
 
 website:
   title: "Universal Transaction Protocol"

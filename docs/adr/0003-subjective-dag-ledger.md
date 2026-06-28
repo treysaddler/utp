@@ -52,6 +52,11 @@ the cost.
 
 ### Follow-ups
 
-- Specify the anchoring envelope (`payload_type: OTHER`? a dedicated type?).
-- Define DAG conflict/merge semantics (it is a DAG, not a linear chain).
-- Decide retention/pruning policy per domain.
+- ~~Specify the anchoring envelope.~~ **Done:** ADR-0007 — `payload_type:
+  ANCHOR`; the ANCHOR envelope's `payload_hash` is the domain DAG Merkle root.
+- ~~Define DAG conflict/merge semantics.~~ **Done:** ADR-0007 — causal
+  dominance (cumulative valid-signature weight) with lexicographic `tx_id`
+  tie-break. Deterministic and forgery-hard from data already on the wire.
+- ~~Decide retention/pruning policy per domain.~~ **Done:** ADR-0007 —
+  checkpoint-and-prune tiered model: light nodes prune before the last
+  ANCHOR checkpoint; full nodes retain full history.

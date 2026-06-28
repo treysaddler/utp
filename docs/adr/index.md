@@ -18,6 +18,7 @@ Edit the `.md` files here; the doc build consumes them.
 | [0004](0004-linkml-source-of-truth.md) | LinkML as the single source of truth | Accepted |
 | [0005](0005-cbor-wire-format.md) | CBOR as the canonical wire format | Accepted |
 | [0006](0006-versioning-strategy.md) | Versioning strategy for schema, protocol, and docs | Proposed |
+| [0007](0007-dag-ledger-design.md) | DAG ledger design — conflict semantics, anchoring, and pruning | Accepted |
 
 ## Statuses
 
