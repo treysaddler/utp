@@ -1,0 +1,91 @@
+---
+title: "Architecture"
+---
+
+## The Envelope & Payload pattern
+
+UTP's central design choice is to keep the **transaction envelope** completely
+domain-agnostic and push all domain semantics into **payloads** referenced by
+hash.
+
+```
+┌─────────────────────────────────────────────┐
+│              UTP_Envelope                     │  ← universal, never changes
+│  tx_id, protocol_version, timestamp           │
+│  proposer (UTP_Actor)                         │
+│  target, payload_type ─────────────┐          │
+│  payload_hash  ─── SHA-256 ──┐      │          │
+│  conditions[] (UTP_Condition)│      │          │
+│  signatures[] (UTP_Signature)│      │          │
+└──────────────────────────────┼──────┼──────────┘
+                               │      │
+              ┌────────────────▼──┐   │  selects module
+              │  Domain Payload   │   ▼
+              │  (Vote, Payment,  │  FINANCE | GOVERNANCE | DATA_TRADE | ...
+              │   DataLicense...) │
+              └───────────────────┘
+```
+
+Because the envelope references the payload only by `payload_hash`, the heavy
+domain document never has to travel with the authorization metadata. A verifier
+fetches the payload separately and confirms the hash.
+
+## The three-stage lifecycle
+
+```
+   Agent                Human / Quorum            Network
+     │                        │                      │
+     │  1. Intent             │                      │
+     │  sign(envelope) ──────▶│                      │
+     │                        │  2. Authorization    │
+     │                        │  sign(intent_hash)   │
+     │                        │ ────────────────────▶│
+     │                        │                      │  3. Settlement
+     │                        │                      │  append to domain DAG
+     │                        │                      │  (optional anchor)
+```
+
+- **Intent** — the agent constructs a `UTP_Envelope`, hashes the payload, and
+  signs. This is a *proposal*, not an action.
+- **Authorization** — a human reviewer (or an `n`-of-`m` quorum expressed as a
+  `multi_sig_threshold` condition) signs the intent hash. Nothing settles
+  without this.
+- **Settlement** — the fully-signed envelope is appended to the DAG for its
+  `payload_type`. Conditions (timers, geofences, payment confirmations) gate
+  the transition to *Settled*.
+
+## Subjective domain-specific DAGs
+
+UTP deliberately avoids a single global consensus chain. Instead, **each
+`payload_type` maintains its own independent DAG** of settlement envelopes.
+This keeps each ledger small enough to sync over a mesh, and lets unrelated
+domains progress without coordinating. For cross-domain or global
+verifiability, a DAG can periodically **anchor** its Merkle root into a more
+permanent ledger.
+
+Rationale and trade-offs are recorded in
+[ADR-0003](adr/0003-subjective-dag-ledger.md).
+
+## Serialization and the Reticulum budget
+
+All transmitted objects are encoded as **CBOR**. Reticulum's usable
+single-packet payload (MDU) is roughly **383 bytes**; larger objects are
+delivered as multi-packet Resources.
+
+Our measured sample — a GOVERNANCE settlement envelope with two ed25519
+signatures and one condition — is **662 bytes** of CBOR. That **exceeds** the
+single-packet MDU but fits comfortably under a 1024-byte soft ceiling. The
+consequence (envelopes generally ride as small Resources, and signature/field
+minimization matters) is captured in
+[ADR-0002](adr/0002-reticulum-packet-budget.md).
+
+Run `make serialize` to reproduce these numbers locally.
+
+## Module layout
+
+| File | Role |
+|------|------|
+| `schema/utp_schema.yaml` | Core: envelope, actor, condition, signature, enums |
+| `schema/utp_governance.yaml` | GOVERNANCE/LEGISLATION payloads (Bill, Clause, Vote) |
+| `scripts/serialize_to_cbor.py` | Validation + CBOR size harness |
+| `build/` | Generated JSON Schema and Pydantic models (not source) |

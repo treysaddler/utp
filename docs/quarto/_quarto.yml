@@ -1,0 +1,47 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Universal Transaction Protocol"
+  description: "Verifiable, human-authorized agent transactions for low-bandwidth mesh networks."
+  navbar:
+    background: dark
+    left:
+      - text: "Home"
+        file: index.qmd
+      - text: "Architecture"
+        file: architecture.qmd
+      - text: "Schema Reference"
+        file: schema-reference.qmd
+      - text: "ADRs"
+        file: adr/index.md
+    right:
+      - icon: github
+        href: https://github.com/treyosaddler/bpa-ontology
+  sidebar:
+    style: docked
+    contents:
+      - section: "Overview"
+        contents:
+          - index.qmd
+          - architecture.qmd
+      - section: "Reference"
+        contents:
+          - schema-reference.qmd
+      - section: "Decisions"
+        contents:
+          - adr/index.md
+          - auto: "adr/0*.md"
+
+format:
+  html:
+    theme:
+      - cosmo
+    toc: true
+    code-copy: true
+    code-overflow: wrap
+
+# Versioned docs: the version below is surfaced in the footer and is bumped
+# in lockstep with the schema version per ADR-0006.
+date-format: iso

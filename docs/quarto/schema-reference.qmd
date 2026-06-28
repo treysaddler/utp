@@ -1,0 +1,150 @@
+---
+title: "Schema Reference"
+---
+
+::: callout-note
+This page is generated from the LinkML schemas by `scripts/gen_schema_reference.py`. Do not edit by hand.
+:::
+
+## Core
+
+#### Classes
+
+### Entity
+
+Abstract base for every first-class UTP object. Provides a stable, content-addressable identifier so any entity can be referenced by hash.
+
+| Slot | Range | Card. | Required | Description |
+|------|-------|-------|----------|-------------|
+| `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
+
+### UTP_Envelope
+
+The universal, immutable wrapper for any verifiable intent or action. The envelope carries authorization and settlement metadata; the actual domain semantics live in a separate payload referenced by payload_hash.
+
+*Inherits from:* `Entity`
+
+| Slot | Range | Card. | Required | Description |
+|------|-------|-------|----------|-------------|
+| `tx_id` | `string` | single | yes | Unique identifier for this transaction (UUID or content-addressable hash). |
+| `protocol_version` | `string` | single | yes | The version of the UTP protocol in use (semantic version, e.g. "0.1.0"). |
+| `timestamp` | `datetime` | single | yes | The exact time the envelope was created (UTC). |
+| `proposer` | `UTP_Actor` | single | yes | The actor (Human or Agent) initiating the transaction. |
+| `target` | `string` | single | — | Identifier of the entity or resource being acted upon (an Actor ID, a Device ID, or a Resource URI). |
+| `payload_type` | `UTP_PayloadType` | single | yes | Tells the verifier which domain module is required to interpret the payload referenced by payload_hash. |
+| `payload_hash` | `string` | single | yes | The SHA-256 hash of the specialized domain payload (the "Letter"). |
+| `valid_until` | `datetime` | single | — | Optional expiration time. If absent, the intent is permanent or indefinite. |
+| `conditions` | `UTP_Condition` | multi | — | Logical requirements that must all be met for this transaction to be considered "Settled". |
+| `signatures` | `UTP_Signature` | multi | — | Cryptographic attestations (Human or Agent) verifying the envelope. |
+| `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
+
+### UTP_Actor
+
+An entity capable of initiating, authorizing, or receiving transactions.
+
+*Inherits from:* `Entity`
+
+| Slot | Range | Card. | Required | Description |
+|------|-------|-------|----------|-------------|
+| `actor_id` | `string` | single | yes | The unique, persistent identifier (a DID or Reticulum NodeID). |
+| `name` | `string` | single | — | Human-readable display name. |
+| `actor_type` | `UTP_ActorType` | single | yes |  |
+| `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
+
+### UTP_Condition
+
+A requirement that must be satisfied for the transaction to reach "Settled" status (e.g. a timer, a geofence, a payment confirmation).
+
+*Inherits from:* `Entity`
+
+| Slot | Range | Card. | Required | Description |
+|------|-------|-------|----------|-------------|
+| `condition_type` | `string` | single | yes | The logic type, e.g. "timer", "geofence", "payment_confirmed", "multi_sig_threshold", "sensor_threshold". |
+| `parameters` | `string` | single | — | A serialized JSON/CBOR map of parameters for the condition, e.g. {"lat": 45.5, "long": -73.5, "radius": 100}. |
+| `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
+
+### UTP_Signature
+
+A cryptographic attestation of the envelope's contents.
+
+*Inherits from:* `Entity`
+
+| Slot | Range | Card. | Required | Description |
+|------|-------|-------|----------|-------------|
+| `signer_id` | `string` | single | yes | The ID of the actor who produced the signature. |
+| `signature_value` | `string` | single | yes | The raw cryptographic signature value (base64 or hex). |
+| `signature_algorithm` | `string` | single | — | The signature scheme used (e.g. "ed25519", "secp256k1"). |
+| `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
+
+#### Enumerations
+
+### UTP_PayloadType
+
+The domain module required to interpret an envelope's payload.
+
+**Values:** `FINANCE`, `GOVERNANCE`, `DATA_TRADE`, `LEGISLATION`, `IDENTITY`, `IOT_COMMAND`, `REPUTATION`, `COMPUTE`, `OTHER`
+
+### UTP_ActorType
+
+The category of an actor participating in a transaction.
+
+**Values:** `Human`, `Agent`, `Organization`, `Nexus`
+
+## Governance module
+
+#### Classes
+
+### Bill
+
+A legislative or policy document represented as a versioned DAG.
+
+*Inherits from:* `Entity`
+
+| Slot | Range | Card. | Required | Description |
+|------|-------|-------|----------|-------------|
+| `title` | `string` | single | yes |  |
+| `version_hash` | `string` | single | yes | The Merkle root of the current bill state. |
+| `status` | `BillStatus` | single | — |  |
+| `clauses` | `Clause` | multi | — |  |
+| `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
+
+### Clause
+
+An atomic, versioned unit of a Bill.
+
+*Inherits from:* `Entity`
+
+| Slot | Range | Card. | Required | Description |
+|------|-------|-------|----------|-------------|
+| `text` | `string` | single | yes |  |
+| `order_index` | `integer` | single | yes | Position of the clause within its parent Bill. |
+| `author` | `UTP_Actor` | single | — | The actor who authored this clause. |
+| `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
+
+### Vote
+
+A state-transition event recording a vote on a specific version of a Bill. A Vote is the domain payload of a GOVERNANCE UTP_Envelope.
+
+*Inherits from:* `Entity`
+
+| Slot | Range | Card. | Required | Description |
+|------|-------|-------|----------|-------------|
+| `voter` | `UTP_Actor` | single | yes | The actor casting the vote. |
+| `bill_version_hash` | `string` | single | yes | The exact bill version_hash this vote was cast against. |
+| `decision` | `VoteDecision` | single | yes |  |
+| `timestamp` | `datetime` | single | — | The exact time the envelope was created (UTC). |
+| `id` | `string` | single | — | A stable, content-addressable identifier (hash or URI) for the entity. |
+
+#### Enumerations
+
+### BillStatus
+
+Lifecycle states of a legislative bill.
+
+**Values:** `Draft`, `Proposed`, `Debating`, `Passed`, `Vetoed`, `Enacted`
+
+### VoteDecision
+
+The choice recorded by a vote.
+
+**Values:** `Aye`, `Nay`, `Abstain`

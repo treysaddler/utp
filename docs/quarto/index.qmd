@@ -1,0 +1,53 @@
+---
+title: "Universal Transaction Protocol (UTP)"
+subtitle: "Verifiable, human-authorized agent transactions for low-bandwidth mesh networks"
+---
+
+## What is UTP?
+
+The Universal Transaction Protocol (UTP) is a low-bandwidth, Reticulum-compatible
+protocol for **cryptographically verifiable, human-authorized agent actions**.
+An AI agent may *propose* an action, but a human (or a quorum) must *authorize*
+it before it can *settle* into an immutable record.
+
+UTP separates two concerns that are usually tangled together:
+
+1. **The Envelope** — a universal, domain-agnostic wrapper that carries
+   authorization and settlement metadata. It never changes shape.
+2. **The Payload** — a domain-specific document (a payment, a vote, a data
+   license) referenced from the envelope by hash. New domains are added as
+   modules without ever touching the core.
+
+## The lifecycle
+
+Every transaction moves through three cryptographic stages:
+
+| Stage | Who acts | What happens |
+|-------|----------|--------------|
+| **Intent** | Agent | Proposes a signed envelope referencing a payload hash |
+| **Authorization** | Human / quorum | Reviews the intent and signs the intent hash |
+| **Settlement** | Network | The fully-signed envelope is appended to a domain-specific DAG |
+
+## Design constraints
+
+- **Reticulum-first.** Payloads target a low-bandwidth mesh. We *measure* CBOR
+  sizes against the Reticulum packet budget rather than assume they fit
+  (see [ADR-0002](adr/0002-reticulum-packet-budget.md)).
+- **LinkML is the source of truth.** All ontology definitions live in LinkML
+  and generate JSON Schema, Pydantic, and OWL.
+- **CBOR on the wire.** Compact binary serialization for every transmitted object.
+- **Subjective DAGs, not a global chain.** Each `payload_type` has its own
+  independent ledger, with optional anchoring for global verifiability
+  (see [ADR-0003](adr/0003-subjective-dag-ledger.md)).
+
+## Getting started
+
+```bash
+make install     # create .venv and install LinkML + cbor2
+make validate    # load and validate all schemas
+make serialize   # run the CBOR + Reticulum size harness
+make test        # run the test suite
+```
+
+See the [Architecture](architecture.qmd) page for the full technical model, and
+the [Schema Reference](schema-reference.qmd) for the generated class catalogue.
