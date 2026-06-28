@@ -1,6 +1,6 @@
 # 0006. Versioning strategy for schema, protocol, and docs
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-06-28
 - **Deciders:** Trey Saddler
 
@@ -116,9 +116,13 @@ fourth, redundant number that would inevitably drift.
 
 ### Follow-ups
 
-- Add a CI check that fails if `schema/utp_schema.yaml` `version:` MAJOR and the
-  release tag MAJOR disagree, and that flags removed/renamed slots in a diff as
-  requiring a MAJOR bump.
+- ~~Add a CI check that fails if `schema/utp_schema.yaml` `version:` MAJOR and
+  the release tag MAJOR disagree, and that flags removed/renamed slots in a diff
+  as requiring a MAJOR bump.~~ **Done:** `scripts/check_release.py`
+  (`make release-check`), run in CI. It asserts tag↔core-version consistency and
+  flags removed/renamed classes and slots, optional→required tightening,
+  range/cardinality changes, and narrowed enums as breaking — requiring the
+  pre-1.0 MINOR (or post-1.0 MAJOR) lever to move.
 - Document the must-ignore-unknown-fields rule in the protocol spec and enforce
   it in the reference parser.
 - Add a `CHANGELOG.md` (Keep a Changelog format) generated/curated per release.

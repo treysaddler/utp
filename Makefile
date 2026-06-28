@@ -1,4 +1,4 @@
-.PHONY: help install validate build serialize test clean docs-reference docs-quarto
+.PHONY: help install validate build serialize test clean docs-reference docs-quarto release-check
 
 help:
 	@echo "UTP ontology — make targets:"
@@ -7,6 +7,7 @@ help:
 	@echo "  build        Generate JSON Schema + Pydantic models into build/"
 	@echo "  serialize    Run the CBOR serialization + Reticulum size harness"
 	@echo "  test         Run the test suite"
+	@echo "  release-check Check version/tag consistency + breaking changes (ADR-0006)"
 	@echo "  clean        Remove build artifacts"
 
 install:
@@ -31,6 +32,9 @@ serialize:
 
 test:
 	. .venv/bin/activate && pytest -q
+
+release-check:
+	. .venv/bin/activate && python scripts/check_release.py
 
 clean:
 	rm -rf build
