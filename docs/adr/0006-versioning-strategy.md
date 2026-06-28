@@ -14,7 +14,8 @@ causes confusion:
    `protocol_version` slot.
 2. **The LinkML schema artifacts** — the ontology files and everything
    generated from them (JSON Schema, Pydantic, OWL).
-3. **The documentation sites** — the Quarto and Docusaurus builds.
+3. **The documentation site** — the Quarto build (a second toolchain may be
+   added later; the versioning rule below is tool-agnostic).
 
 A node from 2027 must be able to look at an envelope and decide *"can I parse
 and trust this?"* That is a protocol-compatibility question, not a "what release
@@ -64,10 +65,10 @@ the wire stays decidable:
    that module's MAJOR; the core's MAJOR is what maps to the wire
    `protocol_version` MAJOR.
 
-3. **Docs — inherit the release tag (option G).** The Quarto and Docusaurus
-   sites display the git release tag; they do not maintain a separate version
-   line. Docusaurus's versioned-docs feature is reserved for when a *second*
-   supported major exists.
+3. **Docs — inherit the release tag (option G).** The Quarto site displays the
+   git release tag; it does not maintain a separate version line. A
+   versioned-docs feature (in Quarto via profiles, or in a future toolchain) is
+   reserved for when a *second* supported major exists.
 
 **What counts as a breaking (MAJOR) change to the core schema / protocol:**
 

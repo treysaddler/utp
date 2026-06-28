@@ -4,9 +4,9 @@ An Architecture Decision Record (ADR) captures a single significant decision,
 its context, and its consequences. We use the
 [MADR](https://adr.github.io/madr/) format, lightly adapted.
 
-These files are the **canonical source** for both the Quarto site and the
-Docusaurus site — neither toolchain owns them. Edit the `.md` files here; the
-doc builds consume them.
+These files are the **canonical source** for the documentation site and are
+kept tool-agnostic, so a second toolchain can be added without moving them.
+Edit the `.md` files here; the doc build consumes them.
 
 ## Index
 

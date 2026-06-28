@@ -1,4 +1,4 @@
-.PHONY: help install validate build serialize test clean docs-reference docs-quarto docs-web
+.PHONY: help install validate build serialize test clean docs-reference docs-quarto
 
 help:
 	@echo "UTP ontology — make targets:"
@@ -40,6 +40,3 @@ docs-reference:
 
 docs-quarto: docs-reference
 	PATH="$$HOME/.local/bin:$$PATH" quarto render docs/quarto
-
-docs-web:
-	cd docs/web && npm install && npm run build

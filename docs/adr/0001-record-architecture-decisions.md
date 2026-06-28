@@ -37,7 +37,7 @@ one-decision-per-record traceability; commit messages are too easy to lose.
 
 - Every significant choice has a stable, citable identifier (e.g. ADR-0003).
 - New contributors can read the decision history in order.
-- Both documentation toolchains (Quarto, Docusaurus) render the same ADR files.
+- Both the docs site and any future toolchain render the same ADR files.
 
 ### Negative / trade-offs
 
