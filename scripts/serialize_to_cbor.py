@@ -24,6 +24,11 @@ import cbor2
 from linkml.validator import validate
 from linkml_runtime.utils.schemaview import SchemaView
 
+# Canonical-CBOR codec: the single chokepoint for bytes that get hashed/signed.
+# See ADR-0005. Imported relative to this script's directory.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from utp_codec import canonical_cbor, payload_hash  # noqa: E402
+
 # --- paths -------------------------------------------------------------------
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -52,7 +57,9 @@ def build_sample_envelope() -> dict:
         "decision": "Aye",
         "timestamp": "2026-06-28T12:00:00Z",
     }
-    payload_hash = sha256_hex(cbor2.dumps(vote_payload))
+    # Hash via the canonical codec so the digest is reproducible regardless of
+    # map key order (ADR-0005).
+    ph = payload_hash(vote_payload)
 
     return {
         "tx_id": sha256_hex(b"tx-0001")[:32],
@@ -65,7 +72,7 @@ def build_sample_envelope() -> dict:
         },
         "target": "bill:clean-water-act",
         "payload_type": "GOVERNANCE",
-        "payload_hash": payload_hash,
+        "payload_hash": ph,
         "conditions": [
             {"condition_type": "multi_sig_threshold", "parameters": '{"n":2}'}
         ],
@@ -98,13 +105,13 @@ def validate_envelope(envelope: dict) -> bool:
 
 def report_sizes(envelope: dict) -> int:
     json_bytes = json.dumps(envelope, separators=(",", ":")).encode("utf-8")
-    cbor_bytes = cbor2.dumps(envelope)
+    cbor_bytes = canonical_cbor(envelope)
     json_size = len(json_bytes)
     cbor_size = len(cbor_bytes)
     reduction = round((1 - cbor_size / json_size) * 100, 1)
 
     print()
-    print("--- Serialization sizes ---")
+    print("--- Serialization sizes (canonical CBOR) ---")
     print(f"JSON (compact) : {json_size} bytes")
     print(f"CBOR           : {cbor_size} bytes")
     print(f"CBOR reduction : {reduction}% vs JSON")
@@ -112,6 +119,13 @@ def report_sizes(envelope: dict) -> int:
     # round-trip integrity
     assert cbor2.loads(cbor_bytes) == envelope, "CBOR round-trip mismatch"
     print("CBOR round-trip: OK")
+
+    # determinism: re-encoding the same data with keys inserted in a different
+    # order must yield byte-identical output (ADR-0005). This is what makes the
+    # payload_hash reproducible across independent implementations.
+    shuffled = {k: envelope[k] for k in reversed(list(envelope.keys()))}
+    assert canonical_cbor(shuffled) == cbor_bytes, "canonical CBOR not deterministic"
+    print("Determinism    : OK (key order independent)")
 
     print()
     print("--- Reticulum budget ---")

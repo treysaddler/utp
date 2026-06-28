@@ -52,7 +52,13 @@ with ADR-0004.
 
 ### Follow-ups
 
-- Specify and enforce **deterministic CBOR** (RFC 8949 §4.2) for any bytes that
-  get hashed or signed.
-- Add a round-trip + determinism test to the suite (round-trip already covered;
-  determinism pending).
+- ~~Specify and enforce **deterministic CBOR** (RFC 8949 §4.2) for any bytes
+  that get hashed or signed.~~ **Done:** `scripts/utp_codec.py` is the single
+  encoder chokepoint — `canonical_cbor()` (`cbor2` with `canonical=True`) and
+  `payload_hash()` (SHA-256 over canonical bytes). The harness and `payload_hash`
+  go through it.
+- ~~Add a round-trip + determinism test to the suite (round-trip already
+  covered; determinism pending).~~ **Done:** `tests/test_schema.py` now asserts
+  key-order independence of `canonical_cbor`/`payload_hash`, demonstrates that
+  naive `cbor2.dumps` is *not* order-independent (the reason the codec exists),
+  and the size harness fails if re-encoding shuffled keys ever diverges.

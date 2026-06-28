@@ -5,6 +5,7 @@ into invalid metamodel syntax, or the validator stops rejecting bad data,
 these fail.
 """
 import os
+import sys
 
 import cbor2
 import pytest
@@ -14,6 +15,9 @@ from linkml_runtime.utils.schemaview import SchemaView
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = os.path.join(ROOT, "schema", "utp_schema.yaml")
 GOV = os.path.join(ROOT, "schema", "utp_governance.yaml")
+
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from utp_codec import canonical_cbor, payload_hash  # noqa: E402
 
 
 def _valid_envelope():
@@ -63,3 +67,34 @@ def test_bad_enum_value_fails():
 def test_cbor_round_trip():
     env = _valid_envelope()
     assert cbor2.loads(cbor2.dumps(env)) == env
+
+
+# --- ADR-0005: canonical-CBOR determinism ----------------------------------
+# These tests are the teeth behind "CBOR is the canonical wire format". If the
+# codec stops being deterministic, payload hashes and signatures silently break;
+# these fail loudly instead.
+
+def test_canonical_cbor_is_key_order_independent():
+    a = {"b": 1, "a": 2, "nested": {"y": 1, "x": 2}}
+    b = {"a": 2, "nested": {"x": 2, "y": 1}, "b": 1}  # same data, different order
+    assert canonical_cbor(a) == canonical_cbor(b)
+
+
+def test_naive_cbor_is_not_order_independent():
+    # Documents *why* the canonical codec exists: plain dumps depends on order.
+    a = {"b": 1, "a": 2}
+    b = {"a": 2, "b": 1}
+    assert cbor2.dumps(a) != cbor2.dumps(b)
+
+
+def test_payload_hash_is_stable_across_key_order():
+    a = {"voter": "alice", "decision": "Aye", "ts": 1}
+    b = {"ts": 1, "decision": "Aye", "voter": "alice"}
+    assert payload_hash(a) == payload_hash(b)
+    # and it is a real sha256 hex digest
+    assert len(payload_hash(a)) == 64
+
+
+def test_canonical_cbor_round_trips():
+    env = _valid_envelope()
+    assert cbor2.loads(canonical_cbor(env)) == env
