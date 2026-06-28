@@ -32,6 +32,10 @@ A change is not done until:
 4. If you touched the schema, `make docs-reference` was re-run so the docs
    reference matches the source, and `make docs-quarto` renders with zero
    warnings.
+5. `CHANGELOG.md` has an entry under `## [Unreleased]` describing the change.
+   If the change is **breaking** (see Versioning below), the entry includes a
+   line starting `**BREAKING:**` with the migration path. `make changelog-check`
+   passes. (On a release tag, CI fails a breaking change that isn't documented.)
 
 ## Commits
 
@@ -56,6 +60,23 @@ Follow [ADR-0006](docs/adr/0006-versioning-strategy.md). In short:
 
 If your change is breaking, say so explicitly in the PR and update the affected
 schema `version:` field(s).
+
+## Changelog
+
+Every change gets an entry under `## [Unreleased]` in
+[`CHANGELOG.md`](CHANGELOG.md) (Keep a Changelog format, adapted for UTP's
+per-module versioning — read the file's header once). Name the module you
+touched (`core:`, `governance:`, …).
+
+A **breaking** change must carry a `**BREAKING:**` line in its version section
+naming what broke and the migration path. This isn't honor-system:
+`scripts/check_changelog.py` reuses the same LinkML diff engine as the release
+check, and on a release tag CI **fails** if it detects a breaking schema change
+whose changelog section has no `**BREAKING:**` marker. Run `make changelog-check`
+locally before pushing.
+
+When a `vX.Y.Z` tag is cut, the `[Unreleased]` notes graduate into a
+`## [X.Y.Z] - <date>` section.
 
 ## Adding a domain module
 

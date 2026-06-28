@@ -35,6 +35,7 @@ domain's DAG). See [the architecture docs](docs/quarto/architecture.qmd).
 | `tests/` | pytest suite: schema load, cross-module imports, validation, CBOR |
 | `docs/adr/` | Architecture Decision Records (canonical, tool-agnostic) |
 | `docs/quarto/` | Quarto documentation site |
+| `CHANGELOG.md` | Curated change history (Keep a Changelog; CI-enforced for breaking changes) |
 | `build/` | Generated JSON Schema + Pydantic (regenerated, **not** source) |
 
 ## Quickstart
@@ -63,6 +64,8 @@ rationale and follow-ups are in
 - **Quarto site:** `make docs-quarto` then open `docs/quarto/_site/index.html`.
 - **Decisions:** [`docs/adr/`](docs/adr/index.md) — start with
   [ADR-0006 (versioning)](docs/adr/0006-versioning-strategy.md).
+- **Changes:** [`CHANGELOG.md`](CHANGELOG.md) — curated per release; a CI check
+  fails any breaking schema change that isn't documented as `**BREAKING:**`.
 
 ## Design decisions (ADRs)
 

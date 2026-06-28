@@ -43,3 +43,10 @@ jobs:
         # asserts it matches the core schema version. On PRs/branch pushes it
         # only runs the breaking-change diff against the base ref.
         run: make release-check
+
+      - name: Changelog check (ADR-0006)
+        # On a tag push, fails if CHANGELOG.md lacks a section for the tag
+        # version, or if the schema diff finds a breaking change that the
+        # version's section doesn't document with a **BREAKING:** marker. On
+        # PRs/branch pushes it runs in advisory mode (checks [Unreleased]).
+        run: make changelog-check

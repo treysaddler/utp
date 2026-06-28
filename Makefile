@@ -1,4 +1,4 @@
-.PHONY: help install validate build serialize test clean docs-reference docs-quarto release-check
+.PHONY: help install validate build serialize test clean docs-reference docs-quarto release-check changelog-check
 
 help:
 	@echo "UTP ontology — make targets:"
@@ -8,6 +8,7 @@ help:
 	@echo "  serialize    Run the CBOR serialization + Reticulum size harness"
 	@echo "  test         Run the test suite"
 	@echo "  release-check Check version/tag consistency + breaking changes (ADR-0006)"
+	@echo "  changelog-check Check CHANGELOG.md documents breaking changes (ADR-0006)"
 	@echo "  clean        Remove build artifacts"
 
 install:
@@ -35,6 +36,9 @@ test:
 
 release-check:
 	. .venv/bin/activate && python scripts/check_release.py
+
+changelog-check:
+	. .venv/bin/activate && python scripts/check_changelog.py
 
 clean:
 	rm -rf build

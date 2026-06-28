@@ -125,6 +125,14 @@ fourth, redundant number that would inevitably drift.
   pre-1.0 MINOR (or post-1.0 MAJOR) lever to move.
 - Document the must-ignore-unknown-fields rule in the protocol spec and enforce
   it in the reference parser.
-- Add a `CHANGELOG.md` (Keep a Changelog format) generated/curated per release.
+- ~~Add a `CHANGELOG.md` (Keep a Changelog format) generated/curated per
+  release.~~ **Done:** `CHANGELOG.md` is curated by hand in Keep a Changelog
+  format, adapted for per-module versioning and wire-breaking flags. It is kept
+  *honest* by `scripts/check_changelog.py` (`make changelog-check`, run in CI):
+  on a release tag it fails if the tag has no changelog section, or if the
+  shared LinkML diff engine detects a breaking change whose section lacks a
+  `**BREAKING:**` line. The diff engine is shared with `check_release.py` (in
+  `scripts/utp_schema_diff.py`) so the two checks can never disagree about what
+  counts as breaking.
 - Revisit option B (bare integer) for the wire if SemVer strings prove to cost
   too many bytes in the envelope (ties back to ADR-0002).
