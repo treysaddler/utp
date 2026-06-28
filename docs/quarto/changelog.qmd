@@ -1,0 +1,8 @@
+---
+title: "Changelog"
+description: "Notable changes to the Universal Transaction Protocol, per release."
+filters:
+  - _filters/fix-adr-links.lua
+---
+
+{{< include ../../CHANGELOG.md >}}

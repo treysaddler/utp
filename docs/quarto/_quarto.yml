@@ -1,6 +1,23 @@
 project:
   type: website
   output-dir: _site
+  # Explicit render set. Without this, Quarto only picks up the .qmd pages and
+  # the ADR .md files (linked in the navbar/sidebar) never render — their links
+  # 404. The ADRs live in docs/adr/ (tool-agnostic per ADR-0001) and are
+  # surfaced here via the `adr` symlink. template.md is a scaffold, not a page.
+  render:
+    - index.qmd
+    - architecture.qmd
+    - lifecycle.qmd
+    - schema-reference.qmd
+    - changelog.qmd
+    - adr/index.md
+    - adr/0001-record-architecture-decisions.md
+    - adr/0002-reticulum-packet-budget.md
+    - adr/0003-subjective-dag-ledger.md
+    - adr/0004-linkml-source-of-truth.md
+    - adr/0005-cbor-wire-format.md
+    - adr/0006-versioning-strategy.md
 
 website:
   title: "Universal Transaction Protocol"
@@ -12,8 +29,12 @@ website:
         file: index.qmd
       - text: "Architecture"
         file: architecture.qmd
+      - text: "Lifecycle"
+        file: lifecycle.qmd
       - text: "Schema Reference"
         file: schema-reference.qmd
+      - text: "Changelog"
+        file: changelog.qmd
       - text: "ADRs"
         file: adr/index.md
     right:
@@ -26,13 +47,19 @@ website:
         contents:
           - index.qmd
           - architecture.qmd
+          - lifecycle.qmd
       - section: "Reference"
         contents:
           - schema-reference.qmd
+          - changelog.qmd
       - section: "Decisions"
         contents:
           - adr/index.md
           - auto: "adr/0*.md"
+  page-footer:
+    border: true
+    left: "UTP — Apache-2.0. LinkML is the single source of truth."
+    right: "Schema v{{< var schema_version >}} · Protocol major v0"
 
 format:
   html:
@@ -42,6 +69,8 @@ format:
     code-copy: true
     code-overflow: wrap
 
-# Versioned docs: the version below is surfaced in the footer and is bumped
-# in lockstep with the schema version per ADR-0006.
+# Versioned docs: per ADR-0006 the site inherits the release identifier rather
+# than maintaining its own. The `schema_version` var (in _variables.yml)
+# mirrors schema/utp_schema.yaml `version:` and is reconciled with the git tag
+# by `make release-check`.
 date-format: iso

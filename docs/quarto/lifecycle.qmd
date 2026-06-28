@@ -1,0 +1,135 @@
+---
+title: "Transaction Lifecycle"
+subtitle: "How an intent becomes a settled, verifiable record"
+---
+
+Every UTP transaction is the same three-act play regardless of domain: an agent
+**proposes**, a human (or quorum) **authorizes**, and the network **settles**.
+This page walks each stage in detail and ties it back to the wire format and the
+[envelope/payload split](architecture.qmd).
+
+## Stage 1 — Intent
+
+An agent constructs a `UTP_Envelope`, computes the SHA-256 hash of its
+domain payload, and signs. Crucially, this is a *proposal* — it carries no
+authority on its own.
+
+What the agent fills in:
+
+- `tx_id` — a UUID or content hash uniquely naming this transaction.
+- `protocol_version` — the SemVer string of the protocol (e.g. `0.1.0`). Only
+  the MAJOR component is binding for interop (see [the wire rule](#the-wire-compatibility-rule)).
+- `proposer` — a `UTP_Actor` of `actor_type: Agent`.
+- `payload_type` — which domain module is needed to interpret the payload.
+- `payload_hash` — SHA-256 of the serialized payload. The heavy domain document
+  never travels with the envelope; a verifier fetches it separately and confirms
+  the hash matches.
+- `conditions[]` — optional gates (timers, geofences, a `multi_sig_threshold`).
+- `signatures[]` — at this stage, the agent's own signature over the envelope.
+
+The agent cannot grant itself authority: an envelope with only an agent
+signature is a well-formed *intent*, never a settled action.
+
+## Stage 2 — Authorization
+
+A human reviewer — or an `n`-of-`m` quorum expressed as a `multi_sig_threshold`
+`UTP_Condition` — reviews the intent and signs the **intent hash**. This
+appends one or more `UTP_Signature` entries whose `signer_id` is a `Human`
+(or `Organization`) actor.
+
+This stage is the heart of UTP's safety property: **nothing settles without a
+human-authorized signature**. The separation of *proposing* (cheap, agent-driven)
+from *authorizing* (deliberate, human-gated) is the whole point of the protocol.
+
+- A single approver → one human signature satisfies the envelope.
+- An `n`-of-`m` quorum → the `multi_sig_threshold` condition names the required
+  count; the envelope is authorized once `n` distinct valid human signatures are
+  present.
+
+## Stage 3 — Settlement
+
+Once the envelope carries sufficient authorization and every `UTP_Condition`
+evaluates true, the fully-signed envelope is appended to the DAG **for its
+`payload_type`**. There is no single global chain — each domain keeps its own
+[subjective DAG](adr/0003-subjective-dag-ledger.md), small enough to sync over a
+mesh.
+
+Conditions gate the *transition* to Settled, not the act of proposing:
+
+| Condition type | Settles when |
+|----------------|--------------|
+| `timer` | The wall-clock deadline passes |
+| `geofence` | The acting device reports inside the boundary |
+| `payment_confirmed` | An upstream FINANCE settlement is observed |
+| `multi_sig_threshold` | `n`-of-`m` required signatures are collected |
+| `sensor_threshold` | A sensor reading crosses the configured bound |
+
+For cross-domain or global verifiability, a DAG can periodically **anchor** its
+Merkle root into a more permanent ledger.
+
+```
+   Agent                Human / Quorum            Network
+     │                        │                      │
+     │  1. Intent             │                      │
+     │  sign(envelope) ──────▶│                      │
+     │                        │  2. Authorization    │
+     │                        │  sign(intent_hash)   │
+     │                        │ ────────────────────▶│
+     │                        │                      │  3. Settlement
+     │                        │                      │  append to domain DAG
+     │                        │                      │  (optional anchor)
+```
+
+## The wire compatibility rule
+
+UTP must let a node from 2027 read an envelope minted in 2026 and decide *"can I
+parse and trust this?"* without a schema negotiation round-trip. The rule
+([ADR-0006](adr/0006-versioning-strategy.md)):
+
+- **Interop is decided on the MAJOR of `protocol_version` only.** Same major ⇒
+  nodes MUST interoperate. Different major ⇒ a node MAY refuse.
+- **Parsers MUST ignore unknown fields** within a major. A minor-version
+  addition (a new optional slot) can never cause an older parser to reject a
+  newer envelope.
+
+This "must-ignore-unknowns" discipline is what makes forward compatibility real
+rather than aspirational.
+
+## On the wire: CBOR
+
+Every transmitted object is encoded as **CBOR** ([ADR-0005](adr/0005-cbor-wire-format.md)) —
+compact binary, deterministic, and friendly to constrained nodes. Reticulum's
+usable single-packet payload (MDU) is roughly **383 bytes**; larger objects ride
+as multi-packet Resources.
+
+The measured sample — a GOVERNANCE settlement envelope with two ed25519
+signatures and one condition — is **662 bytes** of CBOR. That exceeds the
+single-packet MDU but sits comfortably under a 1024-byte soft ceiling, so such
+envelopes travel as small Resources. Every added required field costs wire bytes
+([ADR-0002](adr/0002-reticulum-packet-budget.md)), which is why the envelope
+stays minimal and domain detail lives in the hashed payload.
+
+Reproduce the number locally:
+
+```bash
+make serialize
+```
+
+## A worked example: a governance vote
+
+Putting it together with the [governance module](schema-reference.qmd#governance-module):
+
+1. **Intent.** An agent builds a `Vote` payload (`decision: Aye` against a
+   specific `bill_version_hash`), hashes it, and wraps it in a `UTP_Envelope`
+   with `payload_type: GOVERNANCE` and `payload_hash` set to that hash. The
+   agent signs the envelope.
+2. **Authorization.** The human delegate whose mandate covers the bill reviews
+   the intent and signs the intent hash. (For a council vote, a
+   `multi_sig_threshold` condition would require several delegates.)
+3. **Settlement.** With the human signature present and conditions satisfied,
+   the envelope is appended to the GOVERNANCE DAG. The `Vote` is now an
+   immutable, independently verifiable record: anyone can fetch the payload,
+   re-hash it, confirm it matches `payload_hash`, and check both signatures.
+
+See the [Schema Reference](schema-reference.qmd) for the full field catalogue of
+every class named above.
