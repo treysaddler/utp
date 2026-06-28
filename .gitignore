@@ -15,6 +15,10 @@ build/
 docs/quarto/_site/
 docs/quarto/.quarto/
 *.quarto_ipynb
+# Quarto support dirs leak next to any single .md/.qmd rendered standalone.
+# Guard the tool-agnostic ADR dir (docs/adr/) so they can never be committed.
+docs/adr/*_files/
+docs/quarto/*_files/
 
 # Docusaurus
 docs/web/node_modules/
